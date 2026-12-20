@@ -56,7 +56,13 @@ const UpdateProductModal = ({ product, onClose, onUpdate }) => {
     e.preventDefault();
     const updatedData = new FormData();
     for (const key in formData) {
-      updatedData.append(key, formData[key]);
+      if (key === 'imageUrl') {
+        if (formData[key] instanceof File) {
+          updatedData.append('images', formData[key]);
+        }
+      } else {
+        updatedData.append(key, formData[key]);
+      }
     }
     onUpdate(updatedData);
   };
@@ -145,10 +151,10 @@ const UpdateProductModal = ({ product, onClose, onUpdate }) => {
             )}
           </div>
           <div className="mb-4">
-            <label htmlFor="image" className="block text-sm font-medium text-gray-700 mb-2">Image</label>
+            <label htmlFor="images" className="block text-sm font-medium text-gray-700 mb-2">Image</label>
             <input
               type="file"
-              name="image"
+              name="images"
               onChange={handleFileChange}
               className="block w-full mb-2 p-2 border border-gray-300 rounded"
             />

@@ -1,19 +1,19 @@
 import mongoose from 'mongoose';
 
 
-const connectDB = async() => {
+const connectDB = async () => {
     try {
-        
-        const connection = await mongoose.connect(
-            process.env.MONGO,
-            { useNewUrlParser: true, useUnifiedTopology: true }
-        );
+
+        const connection = await mongoose.connect(process.env.MONGO, {
+            serverSelectionTimeoutMS: 30000,
+            connectTimeoutMS: 30000,
+        });
 
         console.log(`🌐 MongoDB Connected successfully on  => ${connection.connection.host}`);
 
 
-    }catch (error) {
-    
+    } catch (error) {
+
         console.log("Error connecting to MongoDB Database => ", error);
         process.exit(1);
     }

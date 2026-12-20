@@ -10,7 +10,9 @@ import {
   forgotPassword,
   verifyResetOTP,
   resetPassword,
+  changeAdminPassword,
 } from "../controller/auth.controller.js";
+import authenticate from "../middleware/authenticat.js";
 const router = express.Router();
 
 
@@ -25,6 +27,9 @@ router.post("/login", loginUser);
 router.delete("/signout", signout);
 router.get("/session", checkSession);
 router.post("/updatePassword", upatePassword);
+
+// Change password (requires authentication)
+router.put("/changePassword", authenticate, changeAdminPassword);
 
 // forgot password route
 router.post("/forgotPassword", forgotPassword); // send otp to email 

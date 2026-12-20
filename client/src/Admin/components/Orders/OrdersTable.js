@@ -145,11 +145,23 @@ const OrdersTable = () => {
     );
 
   if (status === 'loading') {
-    return <div>Loading...</div>;
+    return (
+      <div className="flex items-center justify-center h-48">
+        <div className="w-8 h-8 border-4 border-orange-200 border-t-orange-600 rounded-full animate-spin"></div>
+      </div>
+    );
   }
 
   if (status === 'failed') {
-    return <div>Error: {error}</div>;
+    const errorMessage = typeof error === 'string'
+      ? error
+      : error?.message || 'Failed to load orders. Please check your connection and try again.';
+    return (
+      <div className="p-6 m-6 bg-red-50 border border-red-200 rounded-2xl">
+        <p className="text-red-600 font-medium">⚠️ {errorMessage}</p>
+        <p className="text-red-400 text-sm mt-1">The orders API may be unavailable or you may need to log in again.</p>
+      </div>
+    );
   }
 
   return (

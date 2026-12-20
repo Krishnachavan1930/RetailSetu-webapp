@@ -91,7 +91,13 @@ const CreateProductForm = () => {
     e.preventDefault();
     const formData = new FormData();
     for (const key in form) {
-      formData.append(key, form[key]);
+      if (key === 'image') {
+        if (form[key]) {
+          formData.append('images', form[key]);
+        }
+      } else {
+        formData.append(key, form[key]);
+      }
     }
     try {
       dispatch(createProduct(formData)).then((response) => {
@@ -209,7 +215,7 @@ const CreateProductForm = () => {
         </div>
         <div className="bg-white p-6 rounded-lg shadow-md">
           <h2 className="text-lg font-semibold mb-4">Upload Images</h2>
-          <input type="file" name="image" onChange={handleFileChange} className="block w-full mb-4" />
+          <input type="file" name="images" onChange={handleFileChange} className="block w-full mb-4" />
           {imagePreview && (
             <div className="mt-4">
               <h3 className="text-md font-medium mb-2">Image Preview:</h3>

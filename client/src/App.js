@@ -6,6 +6,7 @@ import MyprofileRouters from './Routers/MyprofileRouters';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import ProtectedRoute from './Routers/ProtectedRoute';
+import ChatWidget from './customer/Components/Chat/ChatWidget';
 
 function App() {
   return (
@@ -30,6 +31,7 @@ function App() {
           }
         />
       </Routes>
+      <ChatWidget />
     </div>
   );
 }

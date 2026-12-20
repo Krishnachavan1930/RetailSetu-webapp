@@ -21,6 +21,7 @@ import { fetchCart } from "../../../Redux/Cart/cartSlice";
 import logo from "./logo.png"
 import { fetchCategories } from "../../../Redux/Category/categoriesSlice.js"; // Adjust the path as necessary
 import axiosInstance from "../../../axiosConfig.js";
+import LanguageSwitcher from "../LanguageSwitcher/LanguageSwitcher.js";
 
 const Navbar = (props) => {
   const [showModal, setShowModal] = useState(false);
@@ -39,7 +40,7 @@ const Navbar = (props) => {
 
 
 
-  
+
 
   useEffect(() => {
     const fetchCartData = async () => {
@@ -101,7 +102,7 @@ const Navbar = (props) => {
   const showCart = () => {
     const token = localStorage.getItem('authToken');
     if (!token) {
-      navigate('/login'); 
+      navigate('/login');
       return;
     }
     navigate("/cart");
@@ -266,136 +267,136 @@ const Navbar = (props) => {
     },
   ];
 
- const navclasses = viewport
-  ? "flex items-center z-10 flex-col pt-2 mt-2 pb-2 mr-0 w-full"
-  : "flex items-center z-10 flex-col pt-2 bg-white mt-2 pb-2 mr-0 w-full";
+  const navclasses = viewport
+    ? "flex items-center z-10 flex-col pt-2 mt-2 pb-2 mr-0 w-full"
+    : "flex items-center z-10 flex-col pt-2 bg-white mt-2 pb-2 mr-0 w-full";
 
-function CategoryNavigation() {
-  return (
-    <nav className={navclasses}>
-      <div className="flex gap-4 self-center items-center justify-start w-full flex-wrap">   
-        <div className="border-r-[3px] p-2 pr-5 lg:pr-16 w-fit">
-          <button
-            onClick={handleNavigate}
-            className="flex items-center space-x-1 text-zinc-700"
-          >
-            <svg
-              className={`w-6 h-6 ${viewport ? "text-white" : ""}`}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-              xmlns="http://www.w3.org/2000/svg"
+  function CategoryNavigation() {
+    return (
+      <nav className={navclasses}>
+        <div className="flex gap-4 self-center items-center justify-start w-full flex-wrap">
+          <div className="border-r-[3px] p-2 pr-5 lg:pr-16 w-fit">
+            <button
+              onClick={handleNavigate}
+              className="flex items-center space-x-1 text-zinc-700"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M4 6h16M4 12h16m-7 6h7"
-              />
-            </svg>
-            {viewport ? null : <span>All Categories</span>}
-          </button>
-        </div>
-        {viewport ? (
-          <div className="flex flex-wrap gap-3.5 w-full">
-            <form
-              onSubmit={handleSearch}
-              className="flex lg:block flex-col justify-center items-start px-3 py-1 text-sm rounded-xl bg-slate-100 text-stone-500 w-full max-w-md"
-            >
-              <div className="flex items-center w-full">
-                <button type="submit">
-                  <img
-                    loading="lazy"
-                    src="https://cdn.builder.io/api/v1/image/assets/TEMP/99f489e1b79d5739e5672ea85b3334c7c95166c556f16f5b9bc5d5475ab92174?apiKey=b18cd05798ae4dd7bd4cecc4acd64b6b&"
-                    alt=""
-                    className="object-contain w-[18px]"
-                  />
-                </button>
-                <input
-                  type="text"
-                  placeholder="Search essentials, groceries and more..."
-                  className="bg-transparent w-full border-none focus:outline-none"
-                  onChange={(e) => setSearch(e.target.value)}
-                  required
-                  value={search}
+              <svg
+                className={`w-6 h-6 ${viewport ? "text-white" : ""}`}
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M4 6h16M4 12h16m-7 6h7"
                 />
-              </div>
-            </form>
-            <nav className="flex gap-5 items-center my-auto">
-              <div className="flex gap-5 justify-center items-center">
-                <img
-                  loading="lazy"
-                  src="https://cdn.builder.io/api/v1/image/assets/TEMP/f6e35fd02649f6c904ed904cbf3b99078bbe679fe3605c1ed989c6af26f540c8?apiKey=b18cd05798ae4dd7bd4cecc4acd64b6b&"
-                  alt="likes-icon"
-                  className="w-6 h-6"
-                />
-                <img
-                  loading="lazy"
-                  src="https://cdn.builder.io/api/v1/image/assets/TEMP/1996a1c43d30a0c21a9c2200ade3f29391248873a00763da09e06366bcc71a84?apiKey=b18cd05798ae4dd7bd4cecc4acd64b6b&"
-                  alt="cart-icon"
-                  className="w-6 h-6"
-                  onClick={showCart}
-                />
-                {isAuthenticated ? (
-                  <img
-                    loading="lazy"
-                    src="https://cdn.builder.io/api/v1/image/assets/TEMP/039136c19993f3461bbc06066417366a3b5f3aafdc381925c95b93a52ee67068?apiKey=b18cd05798ae4dd7bd4cecc4acd64b6b&"
-                    alt="profile-icon"
-                    className="w-6 h-6"
-                    onMouseEnter={handleMouseEnter}
-                    onMouseLeave={handleMouseLeave}
-                  />
-                ) : (
-                  <button
-                    onClick={() => setShowModal(true)}
-                    className="text-orange-700 font-medium px-2 py-2 bg-white rounded-md"
-                  >
-                    Register
-                  </button>
-                )}
-                <Register showModal={showModal} setShowModal={setShowModal} />
-                {hoverDropdown && (
-                  <div
-                    className="fixed bg-white shadow-lg space-y-2 w-fit border border-gray-200 rounded-md z-[1000]"
-                    style={{ top: dropdownPosition.top }}
-                    onMouseEnter={() => setHoverDropdown(true)}
-                    onMouseLeave={() => setHoverDropdown(false)}
-                  >
-                    <button
-                      onClick={() => navigate("/myprofile/profile-information")}
-                      className="flex items-center px-4 py-2 text-gray-800 hover:bg-gray-200 w-full text-left"
-                    >
-                      <FaRegUser className="mr-2" />
-                      My Profile
-                    </button>
-                    <button
-                      onClick={() => navigate("/myprofile/my-wishlist")}
-                      className="flex items-center px-4 py-2 text-gray-800 hover:bg-gray-200 w-full text-left"
-                    >
-                      <FaRegHeart className="mr-2" />
-                      Wishlist
-                    </button>
-                    <button
-                      onClick={() => navigate("/myprofile/my-orders")}
-                      className="flex items-center px-4 py-2 text-gray-800 hover:bg-gray-200 w-full text-left"
-                    >
-                      <BsBox className="mr-2" />
-                      Orders
-                    </button>
-                    <button
-                      onClick={handleLogout}
-                      className="flex items-center px-4 py-2 text-gray-800 hover:bg-gray-200 w-full text-left"
-                    >
-                      <GrLogout className="mr-2" />
-                      Logout
-                    </button>
-                  </div>
-                )}
-              </div>
-            </nav>
+              </svg>
+              {viewport ? null : <span>All Categories</span>}
+            </button>
           </div>
-        ) : null}
-        {/* <div className="flex flex-wrap justify-start w-full"> */}
+          {viewport ? (
+            <div className="flex flex-wrap gap-3.5 w-full">
+              <form
+                onSubmit={handleSearch}
+                className="flex lg:block flex-col justify-center items-start px-3 py-1 text-sm rounded-xl bg-slate-100 text-stone-500 w-full max-w-md"
+              >
+                <div className="flex items-center w-full">
+                  <button type="submit">
+                    <img
+                      loading="lazy"
+                      src="https://cdn.builder.io/api/v1/image/assets/TEMP/99f489e1b79d5739e5672ea85b3334c7c95166c556f16f5b9bc5d5475ab92174?apiKey=b18cd05798ae4dd7bd4cecc4acd64b6b&"
+                      alt=""
+                      className="object-contain w-[18px]"
+                    />
+                  </button>
+                  <input
+                    type="text"
+                    placeholder="Search essentials, groceries and more..."
+                    className="bg-transparent w-full border-none focus:outline-none"
+                    onChange={(e) => setSearch(e.target.value)}
+                    required
+                    value={search}
+                  />
+                </div>
+              </form>
+              <nav className="flex gap-5 items-center my-auto">
+                <div className="flex gap-5 justify-center items-center">
+                  <img
+                    loading="lazy"
+                    src="https://cdn.builder.io/api/v1/image/assets/TEMP/f6e35fd02649f6c904ed904cbf3b99078bbe679fe3605c1ed989c6af26f540c8?apiKey=b18cd05798ae4dd7bd4cecc4acd64b6b&"
+                    alt="likes-icon"
+                    className="w-6 h-6"
+                  />
+                  <img
+                    loading="lazy"
+                    src="https://cdn.builder.io/api/v1/image/assets/TEMP/1996a1c43d30a0c21a9c2200ade3f29391248873a00763da09e06366bcc71a84?apiKey=b18cd05798ae4dd7bd4cecc4acd64b6b&"
+                    alt="cart-icon"
+                    className="w-6 h-6"
+                    onClick={showCart}
+                  />
+                  {isAuthenticated ? (
+                    <img
+                      loading="lazy"
+                      src="https://cdn.builder.io/api/v1/image/assets/TEMP/039136c19993f3461bbc06066417366a3b5f3aafdc381925c95b93a52ee67068?apiKey=b18cd05798ae4dd7bd4cecc4acd64b6b&"
+                      alt="profile-icon"
+                      className="w-6 h-6"
+                      onMouseEnter={handleMouseEnter}
+                      onMouseLeave={handleMouseLeave}
+                    />
+                  ) : (
+                    <button
+                      onClick={() => setShowModal(true)}
+                      className="text-orange-700 font-medium px-2 py-2 bg-white rounded-md"
+                    >
+                      Register
+                    </button>
+                  )}
+                  <Register showModal={showModal} setShowModal={setShowModal} />
+                  {hoverDropdown && (
+                    <div
+                      className="fixed bg-white shadow-lg space-y-2 w-fit border border-gray-200 rounded-md z-[1000]"
+                      style={{ top: dropdownPosition.top }}
+                      onMouseEnter={() => setHoverDropdown(true)}
+                      onMouseLeave={() => setHoverDropdown(false)}
+                    >
+                      <button
+                        onClick={() => navigate("/myprofile/profile-information")}
+                        className="flex items-center px-4 py-2 text-gray-800 hover:bg-gray-200 w-full text-left"
+                      >
+                        <FaRegUser className="mr-2" />
+                        My Profile
+                      </button>
+                      <button
+                        onClick={() => navigate("/myprofile/my-wishlist")}
+                        className="flex items-center px-4 py-2 text-gray-800 hover:bg-gray-200 w-full text-left"
+                      >
+                        <FaRegHeart className="mr-2" />
+                        Wishlist
+                      </button>
+                      <button
+                        onClick={() => navigate("/myprofile/my-orders")}
+                        className="flex items-center px-4 py-2 text-gray-800 hover:bg-gray-200 w-full text-left"
+                      >
+                        <BsBox className="mr-2" />
+                        Orders
+                      </button>
+                      <button
+                        onClick={handleLogout}
+                        className="flex items-center px-4 py-2 text-gray-800 hover:bg-gray-200 w-full text-left"
+                      >
+                        <GrLogout className="mr-2" />
+                        Logout
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </nav>
+            </div>
+          ) : null}
+          {/* <div className="flex flex-wrap justify-start w-full"> */}
           <div className="lg:flex gap-2 hidden">
             {categories
               .filter((category) => category.level === 1)
@@ -405,10 +406,10 @@ function CategoryNavigation() {
               ))}
           </div>
         </div>
-      {/* </div> */}
-    </nav>
-  );
-}
+        {/* </div> */}
+      </nav>
+    );
+  }
 
 
   function SearchBar() {
@@ -538,7 +539,7 @@ function CategoryNavigation() {
                 <img src={logo} alt="logo" className="h-11 w-28" />
               </p>
             </div>
-  
+
             {/* --  Time location --  */}
             <div className="timelocation">
               <div className="locationdiv" onClick={() => setIsModalOpen(true)}>
@@ -556,7 +557,7 @@ function CategoryNavigation() {
                 </div>
               </div>
             </div>
-  
+
             {/* Search Form and Navigation for Desktop */}
             <div className="flex flex-wrap gap-3.5 px-8 w-fit max-md:max-w-full">
               <form
@@ -583,6 +584,7 @@ function CategoryNavigation() {
                 </div>
               </form>
               <nav className="flex gap-5 items-center my-auto min-h-[20px]">
+                <LanguageSwitcher />
                 <div className="flex gap-5 justify-center items-center self-stretch my-auto">
                   <div className="relative inline-block cursor-pointer">
                     <img
@@ -612,7 +614,7 @@ function CategoryNavigation() {
                       </span>
                     )}
                   </div>
-  
+
                   {isAuthenticated ? (
                     <img
                       loading="lazy"
@@ -671,9 +673,9 @@ function CategoryNavigation() {
                 </div>
               </nav>
             </div>
-  
+
             <CategoryNavigation />
-  
+
             {/* Modal */}
             {isModalOpen && (
               <div className="modal">
@@ -702,6 +704,6 @@ function CategoryNavigation() {
       </header>
     </>
   );
-}  
+}
 
 export default Navbar;

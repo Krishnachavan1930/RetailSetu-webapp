@@ -103,19 +103,19 @@ const ProductTable = () => {
   const filterDataFn = () => {
     // Get current products with search functionality
 
-    try{
-    const filteredProducts = products.filter(product =>
-      (product.title && product.title.toLowerCase().includes(search.toLowerCase())) ||
-      (product._id && product._id.toLowerCase().includes(search.toLowerCase())) ||
-      (product.BarCode && product.BarCode.toLowerCase().includes(search.toLowerCase())) ||
-      (product.slug && product.slug.toLowerCase().includes(search.toLowerCase())) ||
-      (product.category && product.category.name && product.category.name.toLowerCase().includes(search.toLowerCase()))
-    );
-    setFilteredProducts(filteredProducts)
-  }
-  catch(e){
-    console.log("error while searching ", e)
-  }
+    try {
+      const filteredProducts = products.filter(product =>
+        (product.title && product.title.toLowerCase().includes(search.toLowerCase())) ||
+        (product._id && product._id.toLowerCase().includes(search.toLowerCase())) ||
+        (product.BarCode && product.BarCode.toLowerCase().includes(search.toLowerCase())) ||
+        (product.slug && product.slug.toLowerCase().includes(search.toLowerCase())) ||
+        (product.category && product.category.name && product.category.name.toLowerCase().includes(search.toLowerCase()))
+      );
+      setFilteredProducts(filteredProducts)
+    }
+    catch (e) {
+      console.log("error while searching ", e)
+    }
 
     console.log("filteredProducts", filteredProducts)
   }
@@ -129,45 +129,55 @@ const ProductTable = () => {
   }, [search]);
 
   return (
-    <div className="p-4 bg-card text-card-foreground rounded-lg max-w-full mx-auto overflow-x-auto">
+    <div className="p-4 lg:p-6 bg-slate-50 min-h-full">
       <ToastContainer />
-      <input
-        type="text"
-        placeholder="Search essentials, groceries and more..."
-        className="bg-white w-full border-none focus:outline text-xs"
-        onChange={(e) => {
-          setSearch(e.target.value)
-          setCurrentPage(1)
 
-        }}
+      {/* ── Page Header ── */}
+      <div className="mb-6">
+        <h1 className="text-xl font-bold text-slate-800">Products</h1>
+        <p className="text-sm text-slate-400 mt-0.5">Manage your product inventory</p>
+      </div>
 
-        required
-        value={search}
-      />
-      <h1 className="text-2xl font-semibold mb-4">All Grocery Products</h1>
-      {/* Add the file input for CSV upload */}
-      <input type="file" accept=".csv" onChange={handleFileUpload} className="mb-4" />
-      {/* Render CSV Data */}
+      {/* ── Toolbar ── */}
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 mb-4 flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+        <div className="relative flex-1 max-w-md">
+          <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            type="text"
+            placeholder="Search by title, category, barcode..."
+            className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-600 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400 transition-all"
+            onChange={(e) => { setSearch(e.target.value); setCurrentPage(1); }}
+            value={search}
+          />
+        </div>
+        <label className="flex items-center gap-2 px-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-600 cursor-pointer hover:bg-slate-100 transition-colors">
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+          Import CSV
+          <input type="file" accept=".csv" onChange={handleFileUpload} className="hidden" />
+        </label>
+      </div>
+
+      {/* ── CSV Preview ── */}
       {csvData.length > 0 && (
-        <div className="mt-4">
-          <h2 className="text-xl font-semibold mb-2">CSV Data</h2>
-          <table className="min-w-full divide-y divide-gray-200 table-fixed text-xs md:text-sm">
-            <thead className="bg-gray-50">
-              <tr>
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 mb-4 overflow-x-auto">
+          <h2 className="text-sm font-semibold text-slate-700 mb-3">CSV Preview</h2>
+          <table className="min-w-full text-xs">
+            <thead>
+              <tr className="bg-slate-50">
                 {csvData[0].map((_, index) => (
-                  <th key={index} className="px-6 py-3 text-left text-gray-500 uppercase tracking-wider">
-                    Column {index + 1}
-                  </th>
+                  <th key={index} className="px-4 py-2 text-left text-slate-500 uppercase tracking-wider font-semibold">Col {index + 1}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="divide-y divide-slate-50">
               {csvData.map((row, rowIndex) => (
-                <tr key={rowIndex}>
+                <tr key={rowIndex} className="hover:bg-slate-50">
                   {row.map((cell, cellIndex) => (
-                    <td key={cellIndex} className="px-6 py-4 whitespace-nowrap">
-                      {cell}
-                    </td>
+                    <td key={cellIndex} className="px-4 py-2 text-slate-600 whitespace-nowrap">{cell}</td>
                   ))}
                 </tr>
               ))}
@@ -175,105 +185,139 @@ const ProductTable = () => {
           </table>
         </div>
       )}
+
+      {/* ── Table ── */}
       {status === "loading" ? (
-        <p>Loading...</p>
+        <div className="flex items-center justify-center h-48">
+          <div className="w-8 h-8 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+        </div>
       ) : (
         <>
-          <div className="overflow-x-auto border-b border-blue-200 shadow sm:rounded-lg lg:w-[80vw] w-[550px] self-center">
-            <table className="min-w-full divide-y divide-gray-200 table-auto text-xs md:text-sm ">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Image
-                  </th>
-                  <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Title
-                  </th>
-                  <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Description
-                  </th>
-                  <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Category
-                  </th>
-                  <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Price
-                  </th>
-                  <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Discounted Price
-                  </th>
-                  <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Discount Percent
-                  </th>
-                  <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Quantity
-                  </th>
-                  <th className="px-4 md:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {currentProducts && currentProducts.length > 0 ? (
-                  currentProducts.map((product) => (
-                    <tr key={product._id}>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <img
-                          src={product.imageUrl[0] || "default-image-url.jpg"} // Fetch the first image or a default one
-                          alt={product.title}
-                          className="h-12 w-12 md:h-16 md:w-16 object-cover"
-                        />
-                      </td>
-                      <td className="px-4 md:px-6 py-4 whitespace-nowrap">{product.title}</td>
-                      <td className="px-4 md:px-6 py-4 whitespace-nowrap">
-                        {product.description ? truncateDescription(product.description, 15) : "None"}
-                      </td>
-                      <td className="px-4 md:px-6 py-4 whitespace-nowrap">
-                        {product.category?.name || "No Category"}
-                      </td>
-
-                      <td className="px-4 md:px-6 py-4 whitespace-nowrap">{product.price}</td>
-
-                      <td className="px-4 md:px-6 py-4 whitespace-nowrap">{product.discountedPrice}</td>
-
-                      <td className="px-4 md:px-6 py-4 whitespace-nowrap">{product.discountPercent}%</td>
-
-                      <td className="px-4 md:px-6 py-4 whitespace-nowrap">{product.quantity > 0 ? product.quantity : 'N/A'}</td>
-
-                      <td className="px-4 md:px-6 py-4 whitespace-nowrap flex space-x-2 my-4">
-
-                        <button onClick={() => handleUpdate(product)} className="bg-transparent text-green-500 px-4 py-2 rounded hover:bg-green-500 hover:text-white transition duration-300"  >
-                          Edit
-                        </button>
-                        <button onClick={() => handleDelete(product._id)} className="bg-transparent text-red-500 px-4 py-2 rounded hover:bg-red-500 hover:text-white transition duration-300">
-                          Delete
-                        </button>
+          <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-sm">
+                <thead>
+                  <tr className="bg-slate-50 border-b border-slate-100">
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Image</th>
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Title</th>
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Description</th>
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Category</th>
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Price</th>
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Disc. Price</th>
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Disc. %</th>
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Stock</th>
+                    <th className="px-5 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-50">
+                  {currentProducts && currentProducts.length > 0 ? (
+                    currentProducts.map((product, idx) => (
+                      <tr key={product._id} className={`hover:bg-indigo-50/30 transition-colors ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}`}>
+                        <td className="px-5 py-3">
+                          <img
+                            src={product.imageUrl[0] || "default-image-url.jpg"}
+                            alt={product.title}
+                            className="h-12 w-12 object-cover rounded-lg border border-slate-100"
+                          />
+                        </td>
+                        <td className="px-5 py-3 font-medium text-slate-800 whitespace-nowrap max-w-[160px] truncate">{product.title}</td>
+                        <td className="px-5 py-3 text-slate-500 max-w-[180px] truncate">
+                          {product.description ? truncateDescription(product.description, 10) : <span className="text-slate-300 italic">None</span>}
+                        </td>
+                        <td className="px-5 py-3">
+                          <span className="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-xs font-medium">
+                            {product.category?.name || "Uncategorized"}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3 text-slate-600">₹{product.price}</td>
+                        <td className="px-5 py-3 font-semibold text-indigo-600">₹{product.discountedPrice}</td>
+                        <td className="px-5 py-3">
+                          <span className="bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full text-xs font-semibold">{product.discountPercent}%</span>
+                        </td>
+                        <td className="px-5 py-3">
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-semibold
+                            ${product.quantity > 10 ? 'bg-emerald-50 text-emerald-600' : product.quantity > 0 ? 'bg-amber-50 text-amber-600' : 'bg-red-50 text-red-500'}`}>
+                            {product.quantity > 0 ? product.quantity : 'Out'}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3">
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => handleUpdate(product)}
+                              className="px-3 py-1.5 text-xs font-semibold text-indigo-600 bg-indigo-50 rounded-lg hover:bg-indigo-600 hover:text-white transition-all duration-200"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              onClick={() => handleDelete(product._id)}
+                              className="px-3 py-1.5 text-xs font-semibold text-red-500 bg-red-50 rounded-lg hover:bg-red-500 hover:text-white transition-all duration-200"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="9" className="px-6 py-12 text-center">
+                        <div className="flex flex-col items-center gap-2">
+                          <div className="w-12 h-12 bg-slate-100 rounded-full flex items-center justify-center">
+                            <svg className="w-6 h-6 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                            </svg>
+                          </div>
+                          <p className="text-slate-500 text-sm font-medium">No products found</p>
+                          <p className="text-slate-400 text-xs">Try adjusting your search or add new products</p>
+                        </div>
                       </td>
                     </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan="9" className="px-6 py-4 text-center">
-                      No products found.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
-          {/* Pagination */}
-          <div className="flex justify-center mt-4 w-full">
-            {[...Array(Math.ceil(filteredProducts.length / productsPerPage)).keys()].map((pageNumber) => (
-              <button
-                key={pageNumber + 1}
-                className={`px-2 md:px-3 py-1 border rounded-md mx-1 ${currentPage === pageNumber + 1 ? "bg-blue-500 text-white" : "text-zinc-600 hover:bg-zinc-200"} transition duration-300`}
-                onClick={() => paginate(pageNumber + 1)}
-              >
-                {pageNumber + 1}
-              </button>
-            ))}
-          </div>
+
+          {/* ── Pagination ── */}
+          {filteredProducts && filteredProducts.length > productsPerPage && (
+            <div className="flex items-center justify-between mt-4">
+              <p className="text-xs text-slate-500">
+                Showing {Math.min(indexOfFirstProduct + 1, filteredProducts.length)}–{Math.min(indexOfLastProduct, filteredProducts.length)} of {filteredProducts.length} products
+              </p>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={() => paginate(currentPage - 1)}
+                  disabled={currentPage === 1}
+                  className="px-3 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                >
+                  Previous
+                </button>
+                {[...Array(Math.ceil(filteredProducts.length / productsPerPage)).keys()].map((pageNumber) => (
+                  <button
+                    key={pageNumber + 1}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-all duration-200
+                      ${currentPage === pageNumber + 1
+                        ? 'bg-indigo-600 text-white shadow-sm'
+                        : 'text-slate-600 bg-white border border-slate-200 hover:bg-slate-50'
+                      }`}
+                    onClick={() => paginate(pageNumber + 1)}
+                  >
+                    {pageNumber + 1}
+                  </button>
+                ))}
+                <button
+                  onClick={() => paginate(currentPage + 1)}
+                  disabled={currentPage === Math.ceil(filteredProducts.length / productsPerPage)}
+                  className="px-3 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </>
       )}
+
       {showUpdateModal && (
         <UpdateProductModal
           product={selectedProduct}

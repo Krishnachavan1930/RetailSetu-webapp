@@ -2,7 +2,14 @@ import jwt from 'jsonwebtoken';
 import User from '../models/user.model.js';
 
 export const verifyAdmin = async (req, res, next) => {
-    const token = req.cookies.access_token;
+    // Support both cookie-based and Bearer token auth
+    let token = req.cookies.access_token;
+    if (!token && req.headers.authorization) {
+        const parts = req.headers.authorization.split(' ');
+        if (parts.length === 2 && parts[0] === 'Bearer') {
+            token = parts[1];
+        }
+    }
 
     if (!token) {
         return res.status(401).json({ message: 'Access token is missing', status: false });

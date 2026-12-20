@@ -19,7 +19,14 @@ const ProductPage = () => {
 
         <div className="flex  flex-wrap justify-between w-[78%] bg-white border p-5 rounded-md">
           {productdata.map((item) => (
-            <ProductCard product={item} />
+            <ProductCard
+              key={item.id}
+              productimg={item.image}
+              productname={item.title}
+              productprice={item.price}
+              aplabazarprice={item.discountedPrice}
+              offprice={item.discountPercent}
+            />
           ))}
         </div>
       </div>

@@ -6,6 +6,9 @@ import Product from "../models/product.model.js";
 import { handleAllTotalOnlineSales, TotalAllupdateSalesData } from "./sale.controller.js";
 import Cart from "../models/cart.model.js";
 import Order from "../models/order.model.js";
+import User from "../models/user.model.js";
+import { createNotification } from "./notification.controller.js";
+import { sendOrderConfirmationEmail, sendOrderShippedEmail, sendOrderDeliveredEmail, sendOrderCancelledEmail } from "../services/email.service.js";
 
 const placeOrder = asyncHandler(async (req, res) => {
   const { id } = req.user;
@@ -83,6 +86,22 @@ const placeOrder = asyncHandler(async (req, res) => {
     // Delete the cart after placing the order
     await Cart.findByIdAndDelete(cart._id);
 
+    // Send real-time notification to admin
+    const orderUser = await User.findById(id);
+    const userName = orderUser ? `${orderUser.firstName || ''} ${orderUser.lastName || ''}`.trim() || orderUser.userName || 'A customer' : 'A customer';
+    await createNotification({
+      type: "ORDER_PLACED",
+      title: "New Order Received! 🛒",
+      message: `${userName} placed an order worth ₹${cart.totalDiscountedPrice || cart.totalPrice} (${cart.totalItem} items)`,
+      order: order._id,
+      user: id,
+    });
+
+    // Send order confirmation email (non-blocking)
+    if (orderUser?.email) {
+      sendOrderConfirmationEmail(orderUser.email, userName, order).catch(err => console.error('Email error:', err));
+    }
+
     return res
       .status(200)
       .json(new ApiResponse(200, "Order placed successfully", order));
@@ -128,10 +147,10 @@ const cancelOrder = asyncHandler(async (req, res) => {
   const order = await Order.findById(orderId).populate({
     path: "orderItems",
     populate: {
-        path: "product",
-        model: "products",
+      path: "product",
+      model: "products",
     },
-}); // Populate to access product data within orderItems
+  }); // Populate to access product data within orderItems
 
   if (!order) {
     return res.status(404).json(new ApiResponse(404, "Order not found", null));
@@ -177,7 +196,7 @@ const cancelOrder = asyncHandler(async (req, res) => {
   // Loop through each orderItem and update product quantity
   for (const item of order.orderItems) {
 
-    console.log("product",item)
+    console.log("product", item)
     const product = await Product.findById(item.product._id); // Access product ID in orderItems
 
     if (product) {
@@ -188,6 +207,22 @@ const cancelOrder = asyncHandler(async (req, res) => {
 
   order.orderStatus = "CANCELLED";
   await order.save();
+
+  // Send real-time notification to admin
+  const cancelUser = await User.findById(order.user);
+  const cancelUserName = cancelUser ? `${cancelUser.firstName || ''} ${cancelUser.lastName || ''}`.trim() || cancelUser.userName || 'A customer' : 'A customer';
+  await createNotification({
+    type: "ORDER_CANCELLED",
+    title: "Order Cancelled ❌",
+    message: `${cancelUserName} cancelled order #${order._id.toString().slice(-6).toUpperCase()}`,
+    order: order._id,
+    user: order.user,
+  });
+
+  // Send order cancelled email (non-blocking)
+  if (cancelUser?.email) {
+    sendOrderCancelledEmail(cancelUser.email, cancelUserName, order).catch(err => console.error('Email error:', err));
+  }
 
   return res
     .status(200)
@@ -226,7 +261,7 @@ const getAllOrdersAdmin = asyncHandler(async (req, res) => {
 
 // Admin Manual Order Status Update
 const updateOrderStatusAdmin = asyncHandler(async (req, res) => {
-  const { orderId, status } = req.body; 
+  const { orderId, status } = req.body;
 
   const order = await Order.findById(orderId);
 
@@ -249,6 +284,28 @@ const updateOrderStatusAdmin = asyncHandler(async (req, res) => {
 
   await order.save();
 
+  // Send email notifications based on status change (non-blocking)
+  const statusUser = await User.findById(order.user);
+  if (statusUser?.email) {
+    const statusUserName = `${statusUser.firstName || ''} ${statusUser.lastName || ''}`.trim() || statusUser.userName || 'Valued Customer';
+    if (status === 'SHIPPED') {
+      sendOrderShippedEmail(statusUser.email, statusUserName, order).catch(err => console.error('Email error:', err));
+    } else if (status === 'DELIVERED') {
+      sendOrderDeliveredEmail(statusUser.email, statusUserName, order).catch(err => console.error('Email error:', err));
+    } else if (status === 'CANCELLED') {
+      sendOrderCancelledEmail(statusUser.email, statusUserName, order).catch(err => console.error('Email error:', err));
+    }
+  }
+
+  // Send real-time notification to admin
+  await createNotification({
+    type: "ORDER_STATUS_UPDATED",
+    title: `Order Status: ${status} 📦`,
+    message: `Order #${order._id.toString().slice(-6).toUpperCase()} status changed to ${status}`,
+    order: order._id,
+    user: order.user,
+  });
+
   return res
     .status(200)
     .json(new ApiResponse(200, "Order status updated successfully", order));
@@ -262,12 +319,12 @@ const statusTransitions = {
 
 // Background auto-update status function
 const autoUpdateOrderStatus = async () => {
-  const orders = await Order.find({ orderStatus: { $in: Object.keys(statusTransitions) } }); 
+  const orders = await Order.find({ orderStatus: { $in: Object.keys(statusTransitions) } });
 
   for (const order of orders) {
     const currentTime = new Date();
     const orderUpdateTime = new Date(order.updatedAt);
-    const timeDifference = (currentTime - orderUpdateTime) / (1000 * 60 * 60); 
+    const timeDifference = (currentTime - orderUpdateTime) / (1000 * 60 * 60);
 
     // If 24 hours have passed since the last status update, change status
     if (timeDifference >= 2) {
@@ -283,14 +340,14 @@ const autoUpdateOrderStatus = async () => {
   }
 };
 
-setInterval(autoUpdateOrderStatus, 1000 * 60 * 60); 
+setInterval(autoUpdateOrderStatus, 1000 * 60 * 60);
 
 
 // Update order details: address (by ID) and payment method
 const UpdateOrderAdmin = async (req, res) => {
   const { id } = req.params;
   const { shippingAddress, paymentDetails } = req.body;
-console.log("order id",id)
+  console.log("order id", id)
   try {
     const order = await Order.findById(id);
     if (!order) {
@@ -315,7 +372,7 @@ console.log("order id",id)
     const updatedOrder = await order.save();
     res.status(200).json(updatedOrder);
 
-    console.log("Update order",updatedOrder)
+    console.log("Update order", updatedOrder)
   } catch (error) {
     console.log('Error updating order:', error);
     res.status(500).json({ message: 'Server error' });
@@ -324,4 +381,4 @@ console.log("order id",id)
 
 
 
-export { cancelOrder, placeOrder, getAllOrders, getAllOrdersAdmin,  updateOrderStatusAdmin, autoUpdateOrderStatus , UpdateOrderAdmin};
+export { cancelOrder, placeOrder, getAllOrders, getAllOrdersAdmin, updateOrderStatusAdmin, autoUpdateOrderStatus, UpdateOrderAdmin };

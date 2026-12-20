@@ -22,6 +22,8 @@ import { timeroutes } from "../routes/time_routes.js";
 import cartRouter from "../routes/cart.routes.js";
 import { sendmail_routes } from "../routes/sendmail_routes.js";
 import { profitrevenueroutes } from "../routes/Profit_revenue_routes.js";
+import notificationRouter from "../routes/notification.routes.js";
+import chatRouter from "../routes/chat.routes.js";
 const allRouter = express.Router();
 
 allRouter.use("/admin", adminRouter);
@@ -34,18 +36,19 @@ allRouter.use("/product", productRouter);
 allRouter.use("/address", addressRoute);
 allRouter.use("/coupons", couponsRoute);
 allRouter.use("/order", OrderRouter);
-allRouter.use('/cart',cartRouter)
+allRouter.use('/cart', cartRouter)
 allRouter.use("/delivery", deliveryRoute);
 allRouter.use("/payment", paymentRoute);
-allRouter.use('/import',importProducts);
-allRouter.use('/test',Test);
-allRouter.use('/advertisementSectionTitle',sectioTitleRouter);
-allRouter.use('/timelocation',Timelocationroute)
-allRouter.use("/wishlist",wishlistRouter);
-allRouter.use("/time",timeroutes)
-allRouter.use("/cart", cartRouter)
+allRouter.use('/import', importProducts);
+allRouter.use('/test', Test);
+allRouter.use('/advertisementSectionTitle', sectioTitleRouter);
+allRouter.use('/timelocation', Timelocationroute)
+allRouter.use("/wishlist", wishlistRouter);
+allRouter.use("/time", timeroutes)
 
 allRouter.use("/sendmail", sendmail_routes)
 allRouter.use("/profitrevenue", profitrevenueroutes)
+allRouter.use("/notifications", notificationRouter)
+allRouter.use("/chat", chatRouter)
 
 export default allRouter;

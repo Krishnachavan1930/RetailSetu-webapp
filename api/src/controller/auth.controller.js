@@ -220,8 +220,7 @@ export const loginUser = async (req, res) => {
     });
   } catch (error) {
     console.error(error);
-    return res;
-    status(500).json({ message: "Internal server error", status: false });
+    return res.status(500).json({ message: "Internal server error", status: false });
   }
 };
 
@@ -373,6 +372,62 @@ export const upatePassword = async (req, res) => {
   return res
     .status(200)
     .json({ message: "Admin password updated successfully", status: true });
+};
+
+// Change admin password from the admin dashboard (verifies old password first)
+export const changeAdminPassword = async (req, res) => {
+  const { oldPassword, newPassword } = req.body;
+
+  if (!oldPassword || !newPassword) {
+    return res
+      .status(400)
+      .json({ message: "Old password and new password are required", status: false });
+  }
+
+  if (newPassword.length < 6) {
+    return res
+      .status(400)
+      .json({ message: "New password must be at least 6 characters long", status: false });
+  }
+
+  try {
+    // req.user is set by the authenticate middleware
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({ message: "User not found", status: false });
+    }
+
+    // Verify old password
+    const isMatch = await bcrypt.compare(oldPassword, user.password);
+    if (!isMatch) {
+      return res
+        .status(400)
+        .json({ message: "Current password is incorrect", status: false });
+    }
+
+    // Prevent setting the same password
+    const isSame = await bcrypt.compare(newPassword, user.password);
+    if (isSame) {
+      return res
+        .status(400)
+        .json({ message: "New password cannot be the same as the current password", status: false });
+    }
+
+    // Hash and save new password
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    user.password = hashedPassword;
+    await user.save();
+
+    return res
+      .status(200)
+      .json({ message: "Password changed successfully", status: true });
+  } catch (error) {
+    console.error("Error changing password:", error);
+    return res
+      .status(500)
+      .json({ message: "Internal server error", status: false });
+  }
 };
 
 // export const signout = (req, res) => {
